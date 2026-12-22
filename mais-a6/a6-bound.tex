@@ -1,0 +1,709 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,enumitem,booktabs,array}
+\usepackage[margin=27mm,top=26mm,bottom=28mm]{geometry}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{26,65,112}
+\usepackage{xurl}
+\usepackage[colorlinks,allcolors=navy,bookmarksnumbered]{hyperref}
+\usepackage[capitalize,noabbrev,nameinlink]{cleveref}
+\hypersetup{pdftitle={The bound lambda <= d/2 in Theorem 2.1 of MAIS-A6: a counterexample step by step},pdfauthor={Niels Feld}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+% numbered steps with a box, one numbering for the whole text
+\newcounter{laststep}
+\newlist{steps}{enumerate}{1}
+\setlist[steps]{label={$\square$\hspace{.45em}\arabic*.},ref=\arabic*,align=left,
+  leftmargin=3.4em,labelwidth=2.9em,labelsep=.5em,itemsep=.35em,topsep=.2em,
+  before=\setcounter{stepsi}{\value{laststep}},after=\setcounter{laststep}{\value{stepsi}}}
+\renewcommand{\qedsymbol}{\(\blacktriangleleft\)}
+\crefname{stepsi}{step}{steps}
+\Crefname{stepsi}{Step}{Steps}
+\crefformat{equation}{(#2#1#3)}
+\crefrangeformat{stepsi}{steps #3#1#4 to #5#2#6}
+\Crefrangeformat{stepsi}{Steps #3#1#4 to #5#2#6}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=.2em,topsep=.3em}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ps}[2]{\langle #1,#2\rangle}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\Part}[1]{\bigskip\begin{center}\large\scshape #1\end{center}}
+
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.5em}
+
+\begin{document}
+
+\title[The bound $\lambda\le d/2$ in Theorem 2.1 of MAIS-A6]{The bound $\lambda\le d/2$ in Theorem~2.1 of MAIS-A6:\\ a counterexample step by step}
+\author{Niels Feld}
+\thanks{The mathematical ideas and text are primarily AI-generated. I have checked every step line by
+line. See the disclosure at the end.}
+\date{22 December 2026}
+
+\begin{abstract}
+Theorem~2.1 of the research agenda MAIS-A6 of Math for AI Safety says that the coefficient $\lambda$ of
+$\log n$ in the free energy of a model with $d$ parameters is at most $d/2$. It puts no condition on the
+position of the true parameters. We check every
+computation in an example with $d=2$ and $\lambda=3/2$. The example is essentially due to Kuriki
+(2017). The main step is an inequality that holds
+at every point $\omega$ of the probability space and for every $n\ge1$. It follows from Tonelli's
+theorem, the substitution $t=\sqrt n\,u$ and the inequality $(t/2-s)^2\ge0$. Part~I contains the
+counterexample and suffices to contradict the theorem as printed. Part~II shows that a regular model
+has the same coefficient on the same domain, and that the bound holds when some true parameter is an
+interior point. Each step has a box, for readers who want to check the text by hand.
+\end{abstract}
+
+\maketitle
+
+\section{Conventions and facts used}\label{sec:facts}
+
+We write intervals in the French way, so $[a,b[$ contains $a$ and not $b$. We write $\N^*$ for the
+set of positive integers, $\log$ for the natural logarithm, $\abs x$ for the Euclidean norm of
+$x\in\R^k$ and $\ps xy$ for the scalar product. Subsets of $\R^k$ carry the Borel $\sigma$-algebra
+and Lebesgue measure. A random variable is a measurable function $X$ on a probability space
+$(\Omega,\mathcal A,\Prob)$, and $\E X=\int_\Omega X(\omega)\,\Prob(\mathrm d\omega)$ when this
+integral is defined. We write $X(\omega)$ whenever we mean a value of $X$. The letters $\omega$ and
+$w$ look alike. A point of $\Omega$ is always denoted by $\omega$, and a parameter by $w$.
+
+Each step uses earlier steps and the following facts. The numbers refer to Fremlin's
+treatise \cite{Fremlin}.
+\begin{enumerate}[label=\textup{(\Alph*)},ref=\textup{(\Alph*)},leftmargin=2.6em]
+\item\label{T} Tonelli's theorem for nonnegative measurable functions on the product of two
+$\sigma$-finite measure spaces \cite[252H]{Fremlin}. The partial integrals are measurable functions
+of the remaining variable \cite[252P]{Fremlin}.
+\item\label{G} $\int_\R e^{-y^2/2}\dd y=\sqrt{2\pi}$. If $Y$ has law $N(0,1)$, that is, if
+$\Prob(Y\in B)=(2\pi)^{-1/2}\int_Be^{-y^2/2}\dd y$ for every Borel set $B\subset\R$
+\cite[274A]{Fremlin}, then $\E Y=0$ by symmetry, and $\E Y^2=1$ by integration by parts.
+\item\label{I} If $X$ and $X'$ are independent and integrable, then $XX'$ is integrable and
+$\E(XX')=\E(X)\,\E(X')$ \cite[272R]{Fremlin}.
+\item\label{M} If $R\colon\Omega\to[0,+\infty]$ is measurable and $M>0$, then
+$\Prob(R>M)\le M^{-1}\,\E R$. Indeed $M\,\1_{\{R>M\}}\le R$.
+\item\label{J} If $\pi$ is a probability measure and $g$ is a $\pi$-integrable function with values
+in $\mathopen]-\infty,+\infty]$, then $\int e^{-g}\dd\pi\ge\exp\bigl(-\int g\dd\pi\bigr)$. Indeed, put
+$a=\int g\dd\pi$ and integrate the inequality $e^{-g}\ge e^{-a}\bigl(1-(g-a)\bigr)$. We use this in
+\cref{sec:interior} only.
+\end{enumerate}
+
+\section{The statement}\label{sec:statement}
+
+We use lines 88--113 of the file \texttt{MAIS-A6.tex} at commit \texttt{f5f8b92} \cite{A6}.
+A model is a family of probability densities $p(\cdot\mid w)$ indexed by the points $w$ of a compact
+set $W\subset\R^d$. The agenda also allows an input $x$. In our examples $x$ takes a single value
+and we omit it, as line~88 of \cite{A6} permits. The observations $Y_1,Y_2,\dots$ are independent
+with the same density~$q$. Put
+\[
+ f(y,w)=\log\frac{q(y)}{p(y\mid w)},\qquad K(w)=\int f(y,w)\,q(y)\dd y,\qquad
+ W_0=\{w\in W:\ K(w)=0\}.
+\]
+The points of $W_0$ are the true parameters. The prior $\varphi$ is a probability density on $W$.
+Theorem~2.1 of \cite{A6} assumes the following.
+\begin{enumerate}[label=\textup{(H\arabic*)},ref=\textup{(H\arabic*)},leftmargin=3.2em]
+\item\label{H1} $W$ is compact, is the closure of its interior and is defined by finitely many
+analytic inequalities.
+\item\label{H2} $K$ extends to a nonzero real-analytic function on an open neighbourhood of $W$.
+\item\label{H3} $W_0\ne\emptyset$.
+\item\label{H4} $\varphi$ is $C^\infty$ and strictly positive on $W$.
+\item\label{H5} There is a real number $C\ge0$ such that $\int f(y,w)^2q(y)\dd y\le C\,K(w)$ for every
+$w\in W$.
+\end{enumerate}
+It concludes that there are a rational number $\lambda\in\mathopen]0,d/2]$ and an integer
+$m\in\{1,\dots,d\}$ such that
+\begin{equation}\label{eq:thm}
+ F_n=nS_n+\lambda\log n-(m-1)\log\log n+O_p(1).
+\end{equation}
+The random variables $S_n$ and $F_n$ are recalled in \cref{def:FS}, and the symbol $O_p(1)$ in
+\cref{def:Op}. A footnote to the theorem says that no interior condition on the true set is
+needed.
+
+\subsection*{Earlier work}
+The example is not new. In the discussion of a paper of Drton and Plummer, Kuriki
+\cite[p.~369]{Kuriki} takes the normal law on $\R^2$ with mean $(x,y)$ and covariance matrix
+$\frac12I_2$, the parameter set $\{0\le y\le\abs x^\alpha\}$ with $\alpha\ge1$, and the true parameter
+$(0,0)$. He finds that $-\log\int e^{-nK}\varphi$ is equal to $\frac{\alpha+1}2\log n$ up to a bounded
+term, and observes that $\alpha+1>2$ when $\alpha>1$. In their reply Drton and Plummer
+\cite[p.~376]{DP} confirm that the learning coefficient is $\frac{\alpha+1}2$. The main text of the
+same paper states the range $[0,\frac d2]$ for smooth positive priors on a compact set
+\cite[p.~329]{DP}. The example of \cref{sec:example} and the model of \cref{sec:regular} are variants
+of the case $\alpha=2$. We check them against the hypotheses printed in \cite{A6}, and we prove the
+expansion of $F_n$ from the definitions.
+
+\Part{Part I. The counterexample \textup{(\crefrange{s:compact}{s:end})}}
+
+\section{The example}\label{sec:example}
+
+\begin{definition}\label{def:example}
+We fix the following data, with $d=2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $W=\{(u,v)\in\R^2:\ u\ge0,\ 1-u\ge0,\ u^2-v\ge0,\ u^2+v\ge0\}$. Thus $(u,v)\in W$ if and
+only if $0\le u\le1$ and $\abs v\le u^2$.
+\item $\varphi\colon W\to\R$ is the constant function $3/2$.
+\item $p(y\mid w)=(2\pi)^{-1/2}e^{-(y-u)^2/2}$ for $y\in\R$ and $w=(u,v)\in W$, and
+$q(y)=p\bigl(y\mid(0,0)\bigr)=(2\pi)^{-1/2}e^{-y^2/2}$.
+\item $(\Omega,\mathcal A,\Prob)$ is a probability space and $(Y_i)_{i\ge1}$ is a sequence of
+independent random variables $Y_i\colon\Omega\to\R$ with law $N(0,1)$. For instance, $\Omega$ is
+$\R^{\N^*}$ with the product of the laws $N(0,1)$, and $Y_i$ is the $i$-th coordinate
+\cite[\S\S254, 272]{Fremlin}.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{lem:W}
+The set $W$ satisfies \ref{H1}. The point $(0,0)$ belongs to $W$ and is not an interior point
+of~$W$.
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:compact} $W$ is defined by four polynomial inequalities. It is the intersection of the
+inverse images of the closed set $[0,+\infty[$ under these four functions, so it is closed. It is
+contained in $[0,1]\times[-1,1]$, so it is compact.
+\item\label{s:U} The set $U=\{(u,v)\in\R^2:\ 0<u<1,\ -u^2<v<u^2\}$ is open in $\R^2$ and contained
+in $W$. So $U$ is contained in the interior of $W$.
+\item\label{s:ut} Let $(u,v)\in W$ and $t\in\mathopen]0,1[$. Put $u_t=(1-t)u+\frac t2$ and
+$v_t=(1-t)^2v$. Then $0<\frac t2\le u_t\le(1-t)+\frac t2<1$.
+\item\label{s:vt} Also $\abs{v_t}=(1-t)^2\abs v\le\bigl((1-t)u\bigr)^2<u_t^2$, because
+$0\le(1-t)u<u_t$. So $(u_t,v_t)\in U$.
+\item\label{s:closure} When $t$ tends to $0$, $(u_t,v_t)$ tends to $(u,v)$. So $W$ is contained in
+the closure of $U$, hence in the closure of its interior. The converse inclusion holds because $W$
+is closed.
+\item\label{s:tip} $(0,0)\in W$. For every $\eta>0$ the point $(-\eta,0)$ is not in $W$. So no ball
+about $(0,0)$ is contained in $W$.\qedhere
+\end{steps}
+\end{proof}
+
+\begin{lemma}\label{lem:marginal}
+For every measurable function $g\colon[0,1]\to[0,+\infty]$,
+\begin{equation}\label{eq:marginal}
+ \int_Wg(u)\,\varphi(u,v)\dd u\dd v=\int_0^13u^2g(u)\dd u .
+\end{equation}
+In particular $\varphi$ is a probability density on $W$, and it satisfies \ref{H4}.
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:marginal} By \ref{T} the left side of \cref{eq:marginal} is
+$\int_0^1g(u)\bigl(\int_{-u^2}^{u^2}\frac32\dd v\bigr)\dd u$. The inner integral is
+$\frac32\cdot2u^2=3u^2$.
+\item\label{s:mass} For $g=1$ this gives $\int_0^13u^2\dd u=1$. The function $\varphi$ is constant
+and positive.\qedhere
+\end{steps}
+\end{proof}
+
+\begin{lemma}\label{lem:fK}
+For every $y\in\R$ and $w=(u,v)\in W$,
+\[
+ f(y,w)=\frac{u^2}2-uy,\qquad K(w)=\frac{u^2}2,\qquad
+ \int_\R f(y,w)^2q(y)\dd y=u^2+\frac{u^4}4\le\frac52\,K(w).
+\]
+Moreover $W_0=\{(0,0)\}$. So \ref{H2}, \ref{H3} and \ref{H5} hold.
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:f} The factors $(2\pi)^{-1/2}$ cancel in $q(y)/p(y\mid w)$. So
+$f(y,w)=-\frac{y^2}2+\frac{(y-u)^2}2=\frac{-y^2+y^2-2uy+u^2}2=\frac{u^2}2-uy$.
+\item\label{s:K} By \ref{G}, $K(w)=\frac{u^2}2-u\cdot0=\frac{u^2}2$.
+\item\label{s:f2} $f(y,w)^2=\frac{u^4}4-u^3y+u^2y^2$. By \ref{G} its integral against $q$ is
+$\frac{u^4}4-0+u^2$.
+\item\label{s:H5} On $W$ we have $0\le u\le1$, so $u^4\le u^2$ and
+$u^2+\frac{u^4}4\le\frac54u^2=\frac52K(w)$. This is \ref{H5} with $C=\frac52$.
+\item\label{s:W0} Let $w=(u,v)\in W$ with $K(w)=0$. Then $u=0$, and $\abs v\le u^2=0$. So
+$W_0=\{(0,0)\}$, which is \ref{H3}. The polynomial function $(u,v)\mapsto u^2/2$ on $\R^2$ extends
+$K$ and is not zero, which is \ref{H2}.\qedhere
+\end{steps}
+\end{proof}
+
+\section{The free energy at a point of the probability space}\label{sec:free}
+
+\begin{definition}\label{def:FS}
+For $n\in\N^*$ and $\omega\in\Omega$ put
+\begin{align*}
+ S_n(\omega)&=-\frac1n\sum_{i=1}^n\log q\bigl(Y_i(\omega)\bigr),\qquad
+ F_n(\omega)=-\log\int_W\Bigl(\prod_{i=1}^np\bigl(Y_i(\omega)\mid w\bigr)\Bigr)\varphi(w)\dd w,\\
+ Z_n(\omega)&=\frac1{\sqrt n}\sum_{i=1}^nY_i(\omega).
+\end{align*}
+The integral is finite and positive, because the integrand is a continuous positive function on the
+compact set $W$, whose measure is positive. For real numbers $T>0$ and $s$ put
+\[
+ I(T,s)=\int_0^Tt^2e^{ts-t^2/2}\dd t .
+\]
+\end{definition}
+
+\begin{lemma}\label{lem:formula}
+For every $n\in\N^*$ and every $\omega\in\Omega$,
+\begin{equation}\label{eq:formula}
+ F_n(\omega)-nS_n(\omega)=\frac32\log n-\log\Bigl(3\,I\bigl(\sqrt n,Z_n(\omega)\bigr)\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:ratio} By the definition of $f$, $p(y\mid w)=q(y)\,e^{-f(y,w)}$. Also
+$\prod_{i=1}^nq\bigl(Y_i(\omega)\bigr)=e^{-nS_n(\omega)}$. So
+\[
+ \prod_{i=1}^np\bigl(Y_i(\omega)\mid w\bigr)
+ =e^{-nS_n(\omega)}\exp\Bigl(-\sum_{i=1}^nf\bigl(Y_i(\omega),w\bigr)\Bigr).
+\]
+\item\label{s:sum} By \cref{s:f},
+$\sum_{i=1}^nf\bigl(Y_i(\omega),w\bigr)=\frac{nu^2}2-u\sum_{i=1}^nY_i(\omega)
+=\frac{nu^2}2-\sqrt n\,u\,Z_n(\omega)$.
+\item\label{s:log} The factor $e^{-nS_n(\omega)}$ depends on the point $\omega\in\Omega$, but not on the
+parameter $w\in W$. Integrating over $W$ and applying $-\log$ gives
+\[
+ F_n(\omega)=nS_n(\omega)-\log\int_We^{\sqrt n\,u\,Z_n(\omega)-nu^2/2}\,\varphi(w)\dd w .
+\]
+\item\label{s:oneint} The integrand depends on $u$ only. By \cref{eq:marginal} the integral over $W$
+in \cref{s:log} is equal to
+\[
+ \int_0^13u^2\,e^{\sqrt n\,u\,Z_n(\omega)-nu^2/2}\dd u .
+\]
+\item\label{s:subst} Substitute $t=\sqrt n\,u$. Then $u^2=t^2/n$ and $\dd u=n^{-1/2}\dd t$, and $t$
+runs over $[0,\sqrt n]$. The integral becomes $3n^{-3/2}\,I\bigl(\sqrt n,Z_n(\omega)\bigr)$.
+Applying $-\log$ gives \cref{eq:formula}.\qedhere
+\end{steps}
+\end{proof}
+
+\begin{lemma}\label{lem:I}
+For all real numbers $T\ge1$ and $s$,
+\begin{equation}\label{eq:I}
+ \tfrac13\,e^{-\abs s-1/2}\ \le\ I(T,s)\ \le\ 2\sqrt\pi\,e^{s^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:lower} \emph{Lower bound.} The integrand is nonnegative and $[0,1]\subset[0,T]$. For
+$t\in[0,1]$ we have $ts\ge-\abs s$ and $-\frac{t^2}2\ge-\frac12$. So
+$I(T,s)\ge e^{-\abs s-1/2}\int_0^1t^2\dd t=\frac13e^{-\abs s-1/2}$.
+\item\label{s:upper} \emph{Upper bound.} From $\bigl(\frac t2-s\bigr)^2\ge0$ we get
+$ts\le\frac{t^2}4+s^2$. So $ts-\frac{t^2}2\le s^2-\frac{t^2}4$, and
+$I(T,s)\le e^{s^2}\int_0^{+\infty}t^2e^{-t^2/4}\dd t$.
+\item\label{s:gauss} The derivative of $-2e^{-t^2/4}$ is $t\,e^{-t^2/4}$. Integration by parts gives
+\[
+ \int_0^{+\infty}t\cdot t\,e^{-t^2/4}\dd t
+ =\Bigl[-2t\,e^{-t^2/4}\Bigr]_0^{+\infty}+2\int_0^{+\infty}e^{-t^2/4}\dd t=0+2\sqrt\pi .
+\]
+Indeed the substitution $t=\sqrt2\,y$ and \ref{G} give
+$\int_0^{+\infty}e^{-t^2/4}\dd t=\sqrt2\cdot\frac12\sqrt{2\pi}=\sqrt\pi$.\qedhere
+\end{steps}
+\end{proof}
+
+\begin{theorem}\label{thm:pointwise}
+For every $n\in\N^*$ and every $\omega\in\Omega$,
+\begin{equation}\label{eq:pointwise}
+ -Z_n(\omega)^2-\log\bigl(6\sqrt\pi\bigr)\ \le\
+ F_n(\omega)-nS_n(\omega)-\frac32\log n\ \le\ \abs{Z_n(\omega)}+\frac12 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:pointwise} By \cref{eq:formula} the middle term is $-\log\bigl(3\,I(\sqrt n,s)\bigr)$
+with $s=Z_n(\omega)$. Since $\sqrt n\ge1$, \cref{eq:I} gives
+$e^{-\abs s-1/2}\le3\,I(\sqrt n,s)\le6\sqrt\pi\,e^{s^2}$. The function $-\log$ is decreasing, so it
+exchanges the two bounds.\qedhere
+\end{steps}
+\end{proof}
+
+\section{Contradiction with Theorem 2.1 of MAIS-A6}\label{sec:contradiction}
+
+\begin{definition}\label{def:Op}
+Let $(R_n)$ be a sequence of measurable functions $\Omega\to[-\infty,+\infty]$, defined for all
+large $n$. We write $R_n=O_p(1)$ if for every $\varepsilon>0$ there are $M>0$ and $n_1$ such that
+$\Prob\bigl(\{\omega\in\Omega:\ \abs{R_n(\omega)}>M\}\bigr)\le\varepsilon$ for every $n\ge n_1$.
+\end{definition}
+
+\begin{lemma}\label{lem:deterministic}
+Let $(a_n)$ be a sequence of real numbers, and let $R_n=O_p(1)$ and $R'_n=O_p(1)$. Suppose that for
+every large $n$ the inequality $a_n\le\abs{R_n(\omega)}+\abs{R'_n(\omega)}$ holds for almost every
+$\omega\in\Omega$. Then the sequence $(a_n)$ is bounded above.
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:third} Apply \cref{def:Op} with $\varepsilon=\frac13$ to both sequences. There are
+$M>0$ and $n_1$ such that for $n\ge n_1$ the events $\{\abs{R_n}>M\}$ and $\{\abs{R'_n}>M\}$ have
+probability at most $\frac13$ each.
+\item\label{s:choose} Let $n\ge n_1$ be large enough for the hypothesis. The set of all
+$\omega$ such that $\abs{R_n(\omega)}\le M$, $\abs{R'_n(\omega)}\le M$ and
+$a_n\le\abs{R_n(\omega)}+\abs{R'_n(\omega)}$ has probability at least $\frac13$. So it is not empty.
+At one of its points we read $a_n\le2M$.\qedhere
+\end{steps}
+\end{proof}
+
+\begin{proposition}\label{prop:expansion}
+Put $R_n=F_n-nS_n-\frac32\log n$. Then $\E\abs{R_n}\le\frac72$ for every $n\in\N^*$. In particular
+$F_n=nS_n+\frac32\log n+O_p(1)$.
+\end{proposition}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:meas} \emph{Measurability.} By \cref{eq:formula},
+$R_n(\omega)=-\log\bigl(3\,I(\sqrt n,Z_n(\omega))\bigr)$. The function $s\mapsto I(\sqrt n,s)$ is
+nondecreasing, hence Borel, and $Z_n$ is measurable.
+\item\label{s:var} $\E Z_n^2=\frac1n\sum_{i,j=1}^n\E(Y_iY_j)=\frac1n\sum_{i=1}^n\E Y_i^2=1$. The terms
+with $i\ne j$ vanish by \ref{I} and \ref{G}.
+\item\label{s:52} $\abs{R_n(\omega)}\le Z_n(\omega)^2+\frac52$ for every $\omega$. Indeed, with
+$s=Z_n(\omega)$, \cref{eq:pointwise} says that $R_n(\omega)$ lies between $-s^2-\log(6\sqrt\pi)$ and
+$\abs s+\frac12$. Here $6\sqrt\pi<11<e^{5/2}$, so $\log(6\sqrt\pi)<\frac52$. And
+$\abs s+\frac12\le s^2+\frac52$, because $s^2-\abs s+2=(\abs s-\frac12)^2+\frac74>0$.
+\item\label{s:72} So $\E\abs{R_n}\le1+\frac52=\frac72$. By \ref{M},
+$\Prob(\abs{R_n}>M)\le\frac7{2M}$ for all $M>0$ and $n\in\N^*$. Hence $R_n=O_p(1)$.\qedhere
+\end{steps}
+\end{proof}
+
+\begin{theorem}\label{thm:contradiction}
+The data of \cref{def:example} satisfy \textup{\ref{H1}--\ref{H5}} with $d=2$. There are no real
+number $\lambda\le1$ and integer $m\ge1$ for which \cref{eq:thm} holds. So the conclusion of
+Theorem~2.1 of \cite{A6} fails for these data.
+\end{theorem}
+
+\begin{proof}
+The hypotheses are checked in \cref{lem:W,lem:marginal,lem:fK}.
+\begin{steps}
+\item\label{s:suppose} Suppose that \cref{eq:thm} holds with $\lambda\le1$ and $m\ge1$. For $n\ge3$ put
+$R'_n=F_n-nS_n-\lambda\log n+(m-1)\log\log n$. The supposition says that $R'_n=O_p(1)$.
+\item\label{s:an} Put $a_n=\bigl(\frac32-\lambda\bigr)\log n+(m-1)\log\log n$. This is a real number,
+which does not depend on $\omega$. For every $\omega\in\Omega$ we have
+$a_n=R'_n(\omega)-R_n(\omega)\le\abs{R_n(\omega)}+\abs{R'_n(\omega)}$. By
+\cref{lem:deterministic} the sequence $(a_n)$ is bounded above.
+\item\label{s:end} For $n\ge3$ we have $\log n>1$, so $\log\log n>0$ and $a_n\ge\frac12\log n$. This
+tends to $+\infty$, a contradiction.\qedhere
+\end{steps}
+\end{proof}
+
+\begin{remark}[a test]\label{rem:r}
+Let $r\ge1$ be an integer. Replace $u^2$ by $u^r$ in the definition of $W$, and $\frac32$ by
+$\frac{r+1}2$ in the definition of $\varphi$. The same steps give
+$F_n=nS_n+\frac{r+1}2\log n+O_p(1)$. For $r=1$ the domain is a triangle and the coefficient is
+$1=\frac d2$. As $r$ grows the coefficient is unbounded although $d=2$. This is Kuriki's
+coefficient for $\alpha=r$. Redoing the computation for general $r$ without looking at the text is a
+good test of whether one has understood it.
+\end{remark}
+
+\Part{Part II. The other computations \textup{(\crefrange{s:zeta}{s:interiorlambda})}}
+
+\section{Other definitions of the coefficient, and the full ball}\label{sec:zeta}
+
+In \cite[Theorem~2.2]{A6}, $-\lambda$ is the largest pole of the meromorphic continuation of
+$\zeta(z)=\int_WK(w)^z\varphi(w)\dd w$, and $m$ is its order. In \cite[(3)]{A6},
+the prior mass of $\{K\le\varepsilon\}$ divided by $\varepsilon^\lambda(\log\frac1\varepsilon)^{m-1}$ has
+a limit $c>0$ when $\varepsilon$ tends to $0$. In \cite[Definition~2.5]{A6} the local coefficient
+$\lambda(w^*)$ at a point $w^*$ of $W_0$ is the opposite of the largest pole of $\int_BK(w)^z\dd w$, where
+$B$ is a small ball about $w^*$ in $\R^d$. By \cite[line~173]{A6},
+$\lambda=\min\{\lambda(w):w\in W_0\}$.
+
+\begin{lemma}\label{lem:zeta}
+For the data of \cref{def:example} the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\zeta(z)=\dfrac{3\cdot2^{-z}}{2z+3}$ for $\operatorname{Re}z>0$. So $\zeta$ has one pole, at
+$-\frac32$, and it is simple.
+\item The prior mass of $\{w\in W:\ K(w)\le\varepsilon\}$ is $(2\varepsilon)^{3/2}$ for
+$0<\varepsilon\le\frac12$.
+\item Let $B$ be the closed ball of radius $\varepsilon>0$ about $(0,0)$ in $\R^2$. For
+$\operatorname{Re}z>-\frac12$,
+\[
+ \int_B\Bigl(\frac{u^2}2\Bigr)^z\dd u\dd v
+ =2^{1-z}\,\varepsilon^{2z+2}\,\frac{\Gamma(z+\frac12)\,\Gamma(\frac32)}{\Gamma(z+2)} .
+\]
+So the largest pole on the full ball is $-\frac12$, and it is simple.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:zeta} (i) Formula \cref{eq:marginal} extends to complex functions $g$ with
+$\int_0^13u^2\abs{g(u)}\dd u<+\infty$. One applies it to the positive and negative parts of the real and
+imaginary parts of $g$. For $g(u)=(u^2/2)^z$ it gives
+\[
+ \zeta(z)=\int_0^13u^2\Bigl(\frac{u^2}2\Bigr)^z\dd u=3\cdot2^{-z}\int_0^1u^{2z+2}\dd u
+ =\frac{3\cdot2^{-z}}{2z+3}.
+\]
+The function $2^{-z}$ has no zero.
+\item\label{s:vol} (ii) $K(w)\le\varepsilon$ means $u\le\sqrt{2\varepsilon}$, and
+$\sqrt{2\varepsilon}\le1$. By \cref{eq:marginal} the mass is
+$\int_0^{\sqrt{2\varepsilon}}3u^2\dd u=(2\varepsilon)^{3/2}$.
+\item\label{s:square} (iii) The set of $v$ with $(u,v)\in B$ is an interval of length
+$2(\varepsilon^2-u^2)^{1/2}$ for $\abs u\le\varepsilon$, and the integrand is even in $u$. By \ref{T}, applied
+as in the previous extension, the integral is
+$2^{2-z}\int_0^\varepsilon u^{2z}(\varepsilon^2-u^2)^{1/2}\dd u$. It converges absolutely because
+$2\operatorname{Re}z>-1$.
+\item\label{s:ball} The substitution $u=\varepsilon\sqrt\sigma$ gives
+$2^{1-z}\varepsilon^{2z+2}\int_0^1\sigma^{z-1/2}(1-\sigma)^{1/2}\dd\sigma$. The last integral is the beta
+function at $(z+\frac12,\frac32)$. The function $\Gamma$ has no zero, no pole with positive real part,
+and a simple pole at $0$.\qedhere
+\end{steps}
+\end{proof}
+
+So the free energy, the zeta function and the prior mass all give $(\lambda,m)=(\frac32,1)$. The full
+ball gives the local coefficient $\frac12$ at $(0,0)$. As $W_0=\{(0,0)\}$, the formula of
+\cite[line~173]{A6} would give $\lambda=\frac12$.
+
+\begin{lemma}\label{lem:chart}
+The map $g(u,s)=(u,u^2s)$ from $\mathopen]0,1]\times[-1,1]$ to $W\setminus\{(0,0)\}$ is bijective, and
+its Jacobian determinant is $u^2$. For $\operatorname{Re}z>0$,
+\[
+ \zeta(z)=\int_0^1\int_{-1}^1\Bigl(\frac{u^2}2\Bigr)^z\cdot\frac32\cdot u^2\dd s\dd u .
+\]
+\end{lemma}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:chart} The inverse map is $(u,v)\mapsto(u,v/u^2)$. The matrix of partial derivatives of
+$g$ is $\begin{psmallmatrix}1&0\\2us&u^2\end{psmallmatrix}$. The point $(0,0)$ has measure zero.
+\item\label{s:exponents} The integrand is a constant times $u^{2kz+h}$ with $k=1$ and $h=2$. The working
+formula \cite[(2)]{A6} is the minimum of the numbers $(h+1)/(2k)$, here $\frac32$. In the
+coordinates $(u,v)$, without the domain, $k=1$ and $h=0$, which gives $\frac12$.\qedhere
+\end{steps}
+\end{proof}
+
+Drton and Plummer use the same change of coordinates for Kuriki's example \cite[p.~376]{DP}. The factor
+$u^2$ comes from the inequalities that define $W$. This is why one should resolve these
+functions together with $K$, as Lin does. For a compact set defined by analytic inequalities he
+obtains the global threshold as the minimum of the thresholds on small neighbourhoods \emph{in that
+set} \cite[Proposition~2.5]{Lin}.
+
+\section{A regular model on the same domain}\label{sec:regular}
+
+In \cref{def:example} the parameter $v$ plays no role in $p$. This is not the reason for the value
+$\frac32$. Line~105 of \cite{A6} calls a model regular if distinct parameters give distinct
+distributions and the Hessian of $K$ is positive definite at the unique optimum. It then gives the
+expansion $F_n=nS_n+\frac d2\log n+O_p(1)$.
+
+\begin{proposition}\label{prop:regular}
+Keep $W$ and $\varphi$. For $y\in\R^2$ and $w\in W$ let $p(y\mid w)=(2\pi)^{-1}e^{-\abs{y-w}^2/2}$, and
+let $q=p(\cdot\mid(0,0))$. Let $(Y_i)_{i\ge1}$ be independent random variables $\Omega\to\R^2$ with
+density $q$. Define $S_n$, $F_n$ and $Z_n\colon\Omega\to\R^2$ as in \cref{def:FS}. This model is regular
+in the sense above and satisfies \textup{\ref{H1}--\ref{H5}}. For every $n\in\N^*$ and
+$\omega\in\Omega$,
+\begin{equation}\label{eq:regular}
+ -\abs{Z_n(\omega)}^2-\log\bigl(6\sqrt\pi\bigr)\ \le\
+ F_n(\omega)-nS_n(\omega)-\frac32\log n\ \le\ \sqrt2\,\abs{Z_n(\omega)}+1 .
+\end{equation}
+So $F_n=nS_n+\frac32\log n+O_p(1)$, and \cref{eq:thm} is false for $\lambda=\frac d2=1$ and $m=1$.
+\end{proposition}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:reg} $f(y,w)=-\frac{\abs y^2}2+\frac{\abs{y-w}^2}2=\frac{\abs w^2}2-\ps wy$, so
+$K(w)=\frac{\abs w^2}2$. The density $p(\cdot\mid w)$ has mean $w$, so distinct parameters give distinct
+distributions. The only zero of $K$ is $(0,0)$, and its Hessian is the identity matrix.
+\item\label{s:reg2} On $W$ we have $v^2\le u^4\le u^2$, so
+$u^2\le\abs w^2\le2u^2\le2$. The two coordinates of $Y_1$ are independent with law $N(0,1)$. So
+$\int f(y,w)^2q(y)\dd y=\frac{\abs w^4}4+\abs w^2\le\frac32\abs w^2=3K(w)$.
+\item\label{s:regint} As in \cref{s:ratio,s:sum,s:log}, $F_n(\omega)-nS_n(\omega)=-\log L$ with
+$L=\int_We^{\sqrt n\ps wz-n\abs w^2/2}\varphi(w)\dd w$ and $z=Z_n(\omega)$.
+\item\label{s:regup} \emph{Upper bound for $L$.} By Cauchy--Schwarz and
+$\bigl(\frac{\sqrt n\abs w}2-\abs z\bigr)^2\ge0$,
+$\sqrt n\ps wz\le\sqrt n\,\abs w\abs z\le\frac{n\abs w^2}4+\abs z^2$. So the exponent is at most
+$\abs z^2-\frac{n\abs w^2}4\le\abs z^2-\frac{nu^2}4$. By \cref{eq:marginal}, the substitution
+$t=\sqrt n\,u$ and \cref{s:gauss},
+\[
+ L\le e^{\abs z^2}\,3n^{-3/2}\int_0^{+\infty}t^2e^{-t^2/4}\dd t=6\sqrt\pi\,n^{-3/2}e^{\abs z^2}.
+\]
+\item\label{s:reglow} \emph{Lower bound for $L$.} Let $W_n=\{(u,v)\in W:\ u\le n^{-1/2}\}$. On $W_n$ we
+have $n\abs w^2\le2nu^2\le2$, so the exponent is at least
+$-\sqrt n\,\abs w\abs z-\frac{n\abs w^2}2\ge-\sqrt2\,\abs z-1$. The prior mass of $W_n$ is
+$\int_0^{n^{-1/2}}3u^2\dd u=n^{-3/2}$. So $L\ge n^{-3/2}e^{-\sqrt2\abs z-1}$.
+\item\label{s:regend} The last two steps give \cref{eq:regular}. As in \cref{s:var},
+$\E\abs{Z_n}^2=2$. Also $\sqrt2\,\abs z+1\le\abs z^2+\frac32$. So the absolute value of
+$F_n-nS_n-\frac32\log n$ is at most $\abs{Z_n}^2+\frac52$, whose expectation is $\frac92$, and
+the difference is $O_p(1)$ by \ref{M}. The contradiction with $\lambda=1$ is that of
+\cref{s:suppose,s:an,s:end}.\qedhere
+\end{steps}
+\end{proof}
+
+\section{The bound holds if a true parameter is an interior point}\label{sec:interior}
+
+We return to a general model, truth and prior as in \cref{sec:statement}, in any dimension $d\ge1$. If
+there are inputs, read $(x,y)$ for $y$ and $(X_i,Y_i)$ for $Y_i$. We assume, as \cite{A6} does
+implicitly, that $(y,w)\mapsto p(y\mid w)$ is measurable. Where $q(y)>0$, the function $f$ takes values in
+$\mathopen]-\infty,+\infty]$. An observation with $q(y)=0$ has probability zero.
+
+\begin{proposition}\label{prop:interior}
+Assume \textup{\ref{H1}--\ref{H5}}, and suppose that some $w_0\in W_0$ is an interior point of $W$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There are real numbers $A$ and $A'$ and measurable functions $A_n\colon\Omega\to[0,+\infty]$ with
+$\E A_n\le A$ such that, for every $n\in\N^*$ and almost every $\omega\in\Omega$,
+\[
+ F_n(\omega)-nS_n(\omega)\le\frac d2\log n+A'+A_n(\omega).
+\]
+\item If \cref{eq:thm} holds for a real number $\lambda$ and an integer $m\ge1$, then
+$\lambda\le\frac d2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}\leavevmode
+\begin{steps}
+\item\label{s:taylor} Choose $r\in\mathopen]0,1]$ such that the closed ball $B$ of radius $r$ about
+$w_0$ is contained in $W$. The function $K$ is nonnegative on $W$ \cite[line 88]{A6} and vanishes at
+the interior point $w_0$. So its differential vanishes at $w_0$. It is $C^\infty$ near $W$ by
+\ref{H2}. By Taylor's formula with the Lagrange form of the remainder,
+$K(w)\le\Lambda\abs{w-w_0}^2$ for $w\in B$, where $\Lambda=\frac12\max_B\norm{D^2K}$.
+\item\label{s:Bn} Let $B_n$ be the closed ball of radius $rn^{-1/2}$ about $w_0$. It is contained in
+$B$. Put $\kappa=\Lambda r^2$. Then $nK(w)\le\kappa$ for $w\in B_n$.
+\item\label{s:priormass} Let $c>0$ be the minimum of $\varphi$ on $B$, and let $\beta$ be the volume of
+the unit ball of $\R^d$. The prior mass $\pi_n=\int_{B_n}\varphi(w)\dd w$ satisfies
+$\pi_n\ge c\,\beta\,r^d\,n^{-d/2}$.
+\item\label{s:Dn} Put $D_n(\omega,w)=\sum_{i=1}^nf\bigl(Y_i(\omega),w\bigr)$. For fixed $w$ this is a
+sum of $n$ independent random variables with the same law, with mean $K(w)$ and second moment at most
+$CK(w)$ by \ref{H5}. Expanding the square and using \ref{I} for the $n(n-1)$ mixed terms, we get
+$\E D_n(\cdot,w)^2\le nCK(w)+n(n-1)K(w)^2$. For $w\in B_n$ this is at
+most $A^2$, where $A=\sqrt{C\kappa+\kappa^2}$. By Cauchy--Schwarz, $\E\abs{D_n(\cdot,w)}\le A$.
+\item\label{s:An} Put $A_n(\omega)=\pi_n^{-1}\int_{B_n}\abs{D_n(\omega,w)}\,\varphi(w)\dd w$. By \ref{T},
+$A_n$ is measurable and $\E A_n\le A$. So $A_n(\omega)<+\infty$ for almost every $\omega$.
+\item\label{s:jensen} For such $\omega$ apply \ref{J} to the function $D_n(\omega,\cdot)$ and the
+probability measure $\pi_n^{-1}\varphi(w)\dd w$ on $B_n$. This gives
+\[
+ \int_We^{-D_n(\omega,w)}\varphi(w)\dd w\ \ge\ \int_{B_n}e^{-D_n(\omega,w)}\varphi(w)\dd w
+ \ \ge\ \pi_n\,e^{-A_n(\omega)} .
+\]
+\item\label{s:interiorend} As in \cref{s:ratio,s:log}, the first integral is
+$e^{-(F_n(\omega)-nS_n(\omega))}$ for almost every $\omega$. Applying $-\log$ and
+\cref{s:priormass} gives (i) with $A'=-\log(c\,\beta\,r^d)$.
+\item\label{s:interiorlambda} Under the hypothesis of (ii), let $R'_n$ be the $O_p(1)$ term of
+\cref{eq:thm}. For almost every $\omega$,
+\[
+ \Bigl(\lambda-\frac d2\Bigr)\log n-(m-1)\log\log n\ \le\ A'+A_n(\omega)-R'_n(\omega)
+ \ \le\ \bigl(\abs{A'}+A_n(\omega)\bigr)+\abs{R'_n(\omega)} .
+\]
+By \ref{M}, $\abs{A'}+A_n=O_p(1)$. By \cref{lem:deterministic} the left side is bounded above. If
+$\lambda>\frac d2$ it tends to $+\infty$. So $\lambda\le\frac d2$.\qedhere
+\end{steps}
+\end{proof}
+
+Watanabe states the bound $0<\lambda\le\frac d2$ for a positive prior and an interior true parameter
+\cite[Theorem~2]{Wat01}. The proof above is the argument of Ghosal, Ghosh and van der Vaart
+\cite[Lemma~8.1]{GGV}. It applies Jensen's inequality on a neighbourhood of the truth and controls the
+second moment.
+
+\begin{remark}[where the cusp differs]\label{rem:mass}
+By \cref{s:taylor,s:priormass}, near an interior true parameter the prior mass of
+$\{K\le\varepsilon\}$ is at least a positive constant times $\varepsilon^{d/2}$ for small
+$\varepsilon$. By \cref{lem:zeta}\,(ii), at the tip of the cusp it is only $(2\varepsilon)^{3/2}$,
+although $\frac d2=1$. In the proof of \cref{prop:interior} the exponent $\frac d2$ comes from
+\cref{s:priormass}, where the whole ball $B_n$ is contained in $W$.
+\end{remark}
+
+\section{Suggested changes to MAIS-A6}\label{sec:table}
+
+We suggest three changes to \cite{A6}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item In the conclusion of Theorem~2.1, replace $\lambda\in\mathopen]0,d/2]$ by $\lambda>0$. Add
+that $\lambda\le\frac d2$ if $W_0$ contains an interior point of $W$.
+\item In line~105, assume that the unique optimum is an interior point of $W$.
+\item In line~173, compute the local coefficients on the intersection of $W$ with a small ball, in place of
+the full ball. In formula (2), resolve the functions that define $W$ together with $K$.
+\end{enumerate}
+The table lists the steps behind each claim.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.70\textwidth}l@{}}
+\toprule
+Claim & Steps\\
+\midrule
+The printed hypotheses hold, and $f$, $K$ and $\E f^2$ are as stated. &
+\ref{s:compact}--\ref{s:closure}, \ref{s:mass}, \ref{s:f}--\ref{s:W0}\\
+The origin is the only true parameter and lies on the boundary. & \ref{s:tip}, \ref{s:W0}\\
+Integrating out $v$ gives the density $3u^2$ on $[0,1]$. & \ref{s:marginal}\\
+$e^{-(F_n-nS_n)}=3n^{-3/2}\int_0^{\sqrt n}t^2e^{tZ_n-t^2/2}\dd t$. & \ref{s:ratio}--\ref{s:subst}\\
+$F_n=nS_n+\frac32\log n+O_p(1)$. & \ref{s:lower}--\ref{s:pointwise}, \ref{s:meas}--\ref{s:72}\\
+No expansion with $\lambda\le1$ is possible. & \ref{s:third}, \ref{s:choose},
+\ref{s:suppose}--\ref{s:end}\\
+\midrule
+The two-dimensional normal model also gives $\frac32\log n$. & \ref{s:reg}--\ref{s:regend}\\
+The mass of $\{K\le\varepsilon\}$ is of order $\varepsilon^{3/2}$ at the tip, and at least of order
+$\varepsilon^{d/2}$ at an interior true parameter. & \ref{s:vol}, \ref{s:taylor}--\ref{s:priormass}\\
+If $W_0$ meets the interior of $W$, then $\lambda\le\frac d2$. & \ref{s:taylor}--\ref{s:interiorlambda}\\
+The full ball gives $\frac12$. & \ref{s:square}, \ref{s:ball}\\
+The substitution $v=u^2s$ gives the factor $u^2$ and $\frac32$. & \ref{s:chart}, \ref{s:exponents}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The steps above the line are those of Part~I. This text says nothing about the second
+conclusion of Theorem~2.1 of \cite{A6}, on the generalization error, and does not examine whether
+\ref{H1}--\ref{H5} suffice for \cref{eq:thm} with some positive $\lambda$. Watanabe's conditions, as
+summarized in \cite[Remark~1, p.~328]{DP}, also require that the log-likelihood ratios be analytic in the
+parameter. The hypotheses \ref{H1}--\ref{H5} do not mention this.
+
+\subsection*{Use of AI}
+The mathematical ideas and text are primarily AI-generated (GPT-6.3 Astra and Claude). I have checked
+every step line by line. Nevertheless, my overall understanding of singular learning theory is still
+very limited (but growing), and I do not claim to have \emph{full understanding} of the material.
+
+% entries in the style alpha, produced with BibTeX
+\begin{thebibliography}{GGvdV00}
+
+\bibitem[A6]{A6}
+Does geometric simplicity force a legible mechanism? {S}ingular geometry of
+  modular addition.
+\newblock Research agenda MAIS-A6 of Math for AI Safety, by Claude Fable~5,
+  audited by GPT~5.6 Sol. Draft of July 2026, cited from the file
+  \texttt{MAIS-A6.tex} at commit \texttt{f5f8b92} of 18 December 2026,
+  \url{https://github.com/Math-for-AI-Safety/MAIS/blob/f5f8b929714a117397be5d38b2777107733b8e3f/agendas/A6/MAIS-A6.tex}.
+
+\bibitem[DP17]{DP}
+Mathias Drton and Martyn Plummer.
+\newblock A {B}ayesian information criterion for singular models (with
+  discussion).
+\newblock {\em J. R. Stat. Soc. Ser. B Stat. Methodol.}, 79(2):323--380, 2017.
+\newblock \href{https://doi.org/10.1111/rssb.12187}{doi:10.1111/rssb.12187}.
+
+\bibitem[Fre01]{Fremlin}
+David~H. Fremlin.
+\newblock {\em Measure theory. {V}olume 2: {B}road foundations}.
+\newblock Torres Fremlin, Colchester, 2001.
+\newblock Chapters 25 and 27. Available at
+  \url{https://www1.essex.ac.uk/maths/people/fremlin/mt.htm}.
+
+\bibitem[GGvdV00]{GGV}
+Subhashis Ghosal, Jayanta~K. Ghosh, and Aad~W. van~der Vaart.
+\newblock Convergence rates of posterior distributions.
+\newblock {\em Ann. Statist.}, 28(2):500--531, 2000.
+\newblock
+  \href{https://doi.org/10.1214/aos/1016218228}{doi:10.1214/aos/1016218228}.
+
+\bibitem[Kur17]{Kuriki}
+Satoshi Kuriki.
+\newblock Contribution to the discussion of the paper by {D}rton and {P}lummer,
+  2017.
+\newblock Pages 369--370 of \cite{DP}.
+
+\bibitem[Lin17]{Lin}
+Shaowei Lin.
+\newblock Ideal-theoretic strategies for asymptotic approximation of marginal
+  likelihood integrals.
+\newblock {\em J. Algebr. Stat.}, 8(1):22--55, 2017.
+\newblock Statement numbers as in
+  \href{https://arxiv.org/abs/1003.5338v3}{arXiv:1003.5338v3}.
+
+\bibitem[Wat01]{Wat01}
+Sumio Watanabe.
+\newblock Algebraic information geometry for learning machines with
+  singularities.
+\newblock In {\em Advances in Neural Information Processing Systems 13 (NIPS
+  2000)}. MIT Press, 2001.
+\newblock
+  \url{https://proceedings.nips.cc/paper_files/paper/2000/file/f442d33fa06832082290ad8544a8da27-Paper.pdf}.
+
+\end{thebibliography}
+
+\end{document}
