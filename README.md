@@ -13,3 +13,12 @@ The note checks this example in 31 numbered steps. Twenty more steps compare the
 **Status** · Unrefereed, 22 December 2026. The mathematical ideas and text are primarily AI-generated (GPT-6.3 Astra and Claude). I have checked every step line by line. Nevertheless, my overall understanding of singular learning theory is still very limited (but growing). Corrections are welcome.
 
 The text is available under [CC BY 4.0](LICENSE).
+
+
+## A counterexample to Stanley's conjecture for monomial ideals
+
+[Note and Lean proof](stanley-depth/) · [PDF](stanley-depth/stanley-depth-note.pdf)
+
+This is a result in commutative algebra that came out of work on mathematics for AI safety.
+The mathematical ideas and text are primarily AI-generated. The note is unrefereed.
+See the [folder README](stanley-depth/README.md) for what was checked and the licences.
